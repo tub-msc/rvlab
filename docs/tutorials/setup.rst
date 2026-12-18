@@ -31,8 +31,23 @@ For synthesis and place and route, only Xilinx Vivado is supported.
 
 **Timing mismatch problem with Vivado XSim:** SDF annotation does not work properly with Vivado XSim at the moment. For example, observe difference in the delay from TCK (FPGA input) falling edge to TDO (FPGA output) falling/rising edge between Questa and XSim. Debugging this further showed that */rvlab_fpga_top/tdo_flop_i* CQ delay is not properly annotated. Make sure to use *-debug all* and *-v 2* options for xelab or debugging. Debug output shows that the timing values of the library are overridden, when they are in fact not. A minimal test case should be created and submitted to Xilinx. With Questa, timing annotation works properly. The recommended *-sdf_anno true* switch to *write_verilog* in Vivado does not change the simulator behavior in this regard.
 
+Setup options
+-------------
+
+There are two alternative ways to install the tools. Follow **only one** of them:
+
+- :ref:`setup_manual`: install and configure each tool yourself.
+- :ref:`setup_nix`: a single command provides all tools except Questa. Requires `Nix <https://nixos.org>`_ on x86_64 Linux.
+
+.. _setup_manual:
+
+Option A: Manual setup
+----------------------
+
+**If you use** :ref:`setup_nix`, **skip this section**, except for the optional :ref:`setup_questa`.
+
 Install open-source components
-------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Make sure you have a recent Python version (3.10+?) installed.
 
@@ -64,7 +79,7 @@ If you want to use the linter, we recommend to use precompiled gcc binaries from
 
 
 Install Xilinx Vivado (proprietary)
------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Install Xilinx Vivado ML Edition 2022.2 Standard (Free Version) from the `Xilinx Download Center <https://www.xilinx.com/support/download.html>`_. You need to create a free Xilinx account for downloading and during installation, but no license is required. (The free version sends some metadata to Xilinx during usage.) We recommend the web-based installer instead of the full download (80+ GB). Instructions for the installer:
 
@@ -86,8 +101,12 @@ During installation, Vivado generates an installation-dependent script named set
     export XILINX_VIVADO=~/bin/Xilinx/Vivado/2022.2
     export PATH=~/bin/Xilinx/Vivado/2022.2/bin:$PATH
 
+.. _setup_questa:
+
 Install Questa-Intel (proprietary)
-----------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+This step is optional and also applies to :ref:`setup_nix`.
 
 Intel offers `Questa-Intel`_ Starter FPGA edition, a free version of the QuestaSim SystemVerilog simulator. QuestaSim is the preferred simulator for rvlab, but XSim, included in Vivado, can also be used. To run Questa-Intel on Linux, you need to register an Intel account and generate a free license for your computer using its MAC address. In order for Questa-Intel to find the license file you need to create a shell variable to point to the license file you received from Intel. Furthermore for the flow Questa-Intel needs to be added to the search path:
 
@@ -106,7 +125,7 @@ Its main limitation seems to be a limit of 5000 module instances during simulati
 
 
 Example Setup
--------------
+~~~~~~~~~~~~~
 With
 
 - Xilinx installed in ~/bin/Xilinx
@@ -128,3 +147,23 @@ In a new shell execute::
     . ~/bin/rvlab.sh
 
 to setup the rvlab environment.
+
+.. _setup_nix:
+
+Option B: Setup with Nix
+------------------------
+
+This option **replaces all steps** of :ref:`setup_manual`.
+
+On x86_64 Linux with Nix (flakes enabled), the provided *flake.nix* sets up everything except Questa: Vivado ML Standard 2025.2.1 via vivado-slim-nix_, the xPack RISC-V GCC tool chain (including GDB), OpenOCD, xterm, Verible and Python with the flow and documentation dependencies.
+
+If your shell has direnv_ enabled, just changing into the rvlab directory will load the correct environment. If not, in the rvlab directory, enter the development shell::
+
+    nix develop
+
+All flow commands (:code:`flow ...`) and :code:`make html` in *docs/* can then be run in this shell.
+
+Questa is not included. To use it, install it as described in :ref:`setup_questa` and add it to the PATH in the Nix shell.
+
+.. _vivado-slim-nix: https://github.com/tub-msc/vivado-slim-nix
+.. _direnv: https://direnv.net
