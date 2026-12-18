@@ -22,8 +22,8 @@ class Ddr3Model(Block):
 
         ddr3_sim_dir = vivado_dir() / 'data/ip/xilinx/mig_7series_v4_2/data/dlib/7series/ddr3_sdram/sim'
 
-        shutil.copy(ddr3_sim_dir / "ddr3_model.sv", cwd / "ddr3.sv")
-        shutil.copy(ddr3_sim_dir / "ddr3_model_parameters.vh", cwd / "ddr3_parameters.vh")
+        shutil.copyfile(ddr3_sim_dir / "ddr3_model.sv", cwd / "ddr3.sv")
+        shutil.copyfile(ddr3_sim_dir / "ddr3_model_parameters.vh", cwd / "ddr3_parameters.vh")
 
         replace_in_file(cwd / 'ddr3.sv', {
                 "%cntInfo_lddr3_model": "ddr3",
