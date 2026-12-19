@@ -39,7 +39,7 @@ def simulate(
         log_all: bool=False,
         run_on_start: bool=True,
         batch_mode: bool=False,
-        timescale: str="1ps/1fs",
+        timescale: str | None=None,
         plusargs: dict[str,str]={},
         libs=[]
         ):
@@ -62,7 +62,22 @@ def simulate(
         batch_mode: If True, run in batch mode instead of GUI.
         plusargs: Parameters passed to simulation,
             accessible via $value$plusargs in SystemVerilog.
+        timescale: Default timescale for modules without `timescale.
+            If None, "1ps/1ps" is used for SDF-annotated simulations and
+            "1ps/1fs" otherwise.
     """
+
+    if timescale is None:
+        # XSim (seen with Vivado 2025.2) scales SDF IOPATH delays wrongly
+        # when the simulation time resolution is finer than 1ps: All cell
+        # delays (LUT, FF clock-to-Q, BUFG, OSERDES, IO buffers...) end up
+        # 1000x too small, while INTERCONNECT delays are annotated correctly.
+        # Therefore use a time resolution of 1ps for timing simulations.
+        # Note: This only sets the default for source files without a
+        # `timescale directive. A single source file with a finer precision
+        # (e.g. `timescale 1ns/1fs) brings back the 1fs resolution and the
+        # bug, without any error.
+        timescale = "1ps/1ps" if sdf else "1ps/1fs"
 
     src_files_xvlog, src_files_xsc = split_sources(src_files)
 
