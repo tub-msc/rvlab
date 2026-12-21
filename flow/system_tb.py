@@ -3,6 +3,7 @@
 
 from pydesignflow import Block, task, Result
 from .tools import questasim, xsim, vivado
+from .tools.xsim_uniquify import uniquify
 import shutil
 
 class SystemTb(Block):
@@ -157,10 +158,26 @@ class SystemTb(Block):
         'sw':'sw.delta',
         'pnr':'fpga_top.pnr',
         })
+    def sim_pnrfunc_xsim(self, cwd, srcs, sw, pnr):
+        """Post-PNR functional simulation with XSim"""
+        self.simulate('xsim', cwd, srcs, sw,
+            libs=['unisims_ver', 'secureip'], # Xilinx XSim has this as builtin library.
+            netlist=pnr.verilog_funcsim)
+
+    @task(requires={
+        'srcs':'srcs.srcs',
+        'sw':'sw.delta',
+        'pnr':'fpga_top.pnr',
+        })
     def sim_pnrtime_xsim(self, cwd, srcs, sw, pnr):
         """Post-PNR timing simulation with XSim"""
-        # WARNING: This simulation currently fails!! Compare with sim_pnrtime_questa
+        # XSim annotates SDF INTERCONNECT delays by leaf instance name + pin,
+        # ignoring the hierarchy. Make all leaf instance names unique to
+        # work around this (see tools/xsim_uniquify.py).
+        netlist = cwd / "rvlab_fpga_top.timesim.uniq.v"
+        sdf = cwd / "rvlab_fpga_top.uniq.sdf"
+        uniquify(pnr.verilog_timesim, pnr.sdf, netlist, sdf)
         self.simulate('xsim', cwd, srcs, sw,
             libs=['simprims_ver', 'secureip'], # Xilinx XSim has this as builtin library.
-            netlist=pnr.verilog_timesim,
-            sdf={'system_tb/board/DUT':pnr.sdf})
+            netlist=netlist,
+            sdf={'system_tb/board/DUT':sdf})

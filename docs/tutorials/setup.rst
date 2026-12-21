@@ -18,18 +18,19 @@ Supported simulators:
 +-------------------------------------------+-----------------+--------------+--------------------------+
 | Post-synthesis functional simulation      | supported       | (supported)  | supported                |
 +-------------------------------------------+-----------------+--------------+--------------------------+
-| Post-synthesis timing simulation          | timing mismatch | (supported)  | supported                |
-+-------------------------------------------+-----------------+--------------+--------------------------+
 | Post-implementation functional simulation | supported       | (supported)  | supported                |
 +-------------------------------------------+-----------------+--------------+--------------------------+
-| Post-implementation timing simulation     | timing mismatch | (supported)  | supported                |
+| Post-implementation timing simulation     | supported       | (supported)  | supported                |
 +-------------------------------------------+-----------------+--------------+--------------------------+
 
 Icarus with sv2v for simulation is currently not supported, but could be added in the future.
 
 For synthesis and place and route, only Xilinx Vivado is supported.
 
-**Timing mismatch problem with Vivado XSim:** SDF annotation does not work properly with Vivado XSim at the moment. For example, observe difference in the delay from TCK (FPGA input) falling edge to TDO (FPGA output) falling/rising edge between Questa and XSim. Debugging this further showed that */rvlab_fpga_top/tdo_flop_i* CQ delay is not properly annotated. Make sure to use *-debug all* and *-v 2* options for xelab or debugging. Debug output shows that the timing values of the library are overridden, when they are in fact not. A minimal test case should be created and submitted to Xilinx. With Questa, timing annotation works properly. The recommended *-sdf_anno true* switch to *write_verilog* in Vivado does not change the simulator behavior in this regard.
+**SDF back-annotation with Vivado XSim:** XSim (seen with Vivado 2025.2) has two bugs in SDF back-annotation, which the flow works around in the XSim post-implementation timing simulation:
+
+- With a time resolution finer than 1 ps, all cell delays (SDF IOPATH) are annotated 1000x too small. XSim timing simulations therefore run with a time resolution of 1 ps instead of 1 fs.
+- Wire delays (SDF INTERCONNECT) are applied by leaf instance name and pin only, ignoring the hierarchy: All instances with the same leaf name (e.g. *q_reg[0]*) receive the delay of the first matching entry in the SDF file. Therefore, */flow/tools/xsim_uniquify.py* writes copies of the timing netlist and SDF file in which every primitive instance has a unique leaf name.
 
 Setup options
 -------------
