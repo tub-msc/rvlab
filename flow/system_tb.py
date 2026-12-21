@@ -158,6 +158,17 @@ class SystemTb(Block):
         'sw':'sw.delta',
         'pnr':'fpga_top.pnr',
         })
+    def sim_pnrfunc_xsim(self, cwd, srcs, sw, pnr):
+        """Post-PNR functional simulation with XSim"""
+        self.simulate('xsim', cwd, srcs, sw,
+            libs=['unisims_ver', 'secureip'], # Xilinx XSim has this as builtin library.
+            netlist=pnr.verilog_funcsim)
+
+    @task(requires={
+        'srcs':'srcs.srcs',
+        'sw':'sw.delta',
+        'pnr':'fpga_top.pnr',
+        })
     def sim_pnrtime_xsim(self, cwd, srcs, sw, pnr):
         """Post-PNR timing simulation with XSim"""
         # XSim annotates SDF INTERCONNECT delays by leaf instance name + pin,

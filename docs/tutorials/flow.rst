@@ -91,6 +91,20 @@ To run post-implementation netlist simulation with the student software running 
 
     flow systb_student.sim_pnrtime_questa
 
+The following netlist simulation tasks are available for the system testbenches:
+
++-------------------------------------------+----------------------+------------------------+
+| Step                                      | Vivado XSim          | QuestaSim              |
++===========================================+======================+========================+
+| Post-synthesis functional simulation      | *sim_synfunc_xsim*   | *sim_synfunc_questa*   |
++-------------------------------------------+----------------------+------------------------+
+| Post-implementation functional simulation | *sim_pnrfunc_xsim*   |                        |
++-------------------------------------------+----------------------+------------------------+
+| Post-implementation timing simulation     | *sim_pnrtime_xsim*   | *sim_pnrtime_questa*   |
++-------------------------------------------+----------------------+------------------------+
+
+Netlist simulations, especially timing simulations, take much longer than RTL simulation. With XSim, elaborating a timing simulation of the system testbench alone takes about 45 minutes.
+
 Adding module-level testbenches
 -------------------------------
 
