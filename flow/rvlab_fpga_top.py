@@ -120,7 +120,12 @@ class RvlabFpgaTop(Block):
         with Vivado(cwd=cwd) as t:
             t.read_checkpoint(syn.dcp)
             t.link_design(name=self.name)
-            
+            # Vivado 2025.2 may drive ADDR15 of cascaded RAMB36 pairs with
+            # replicated, logically equivalent LUTs. Without this waiver, DRC
+            # stops place_design (and write_bitstream, via the checkpoint).
+            t.create_waiver(type="DRC", id="REQP-1962",
+                description="Cascaded RAMB36 ADDR15 driven by replicated LUTs")
+
             t.place_design()
             t.route_design()
 

@@ -33,6 +33,7 @@ SPDX-License-Identifier = "SHL-2.1"
 # Auto-generated files:
 path = [
     "docs/Makefile",
+    "flake.lock",
     "docs/make.bat",
     "src/design/ip/design.txt",
     "src/design/ip/mig_a.prj",
@@ -48,6 +49,7 @@ SPDX-License-Identifier = "CC0-1.0"
 # Boilerplate files:
 path = [
     ".gitignore",
+    ".envrc",
     ""
 ]
 SPDX-FileCopyrightText = "NONE"

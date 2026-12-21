@@ -61,7 +61,7 @@ def build_static_lib(cwd, srcs: list[Path], output_a_filename:Path,
     print("Building static lib:\n\t", shlex.join(cc_cmdline))
     subprocess.check_call(cc_cmdline, cwd=cwd)
     object_files = list(cwd.glob("*.o"))
-    ar_cmdline = ["ar", "rcs", str(output_a_filename)] + list(map(str, object_files))
+    ar_cmdline = [f"{prefix}ar", "rcs", str(output_a_filename)] + list(map(str, object_files))
     print(shlex.join(ar_cmdline))
     subprocess.check_call(ar_cmdline, cwd=cwd)
 
