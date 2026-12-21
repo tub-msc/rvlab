@@ -10,6 +10,10 @@ module rvlab_tests (
 
   rvlab_test_utils tu (jtag);
 
+`ifdef LOAD_BYPASS_JTAG
+  rvlab_load_bypass_jtag load_bypass_jtag ();
+`endif
+
   // Test IDCODE
   // -----------
 
@@ -90,8 +94,13 @@ module rvlab_tests (
     tu.dm_ackhavereset(errcnt);
     tu.dm_clear_resethaltreq(errcnt);
   
+`ifdef LOAD_BYPASS_JTAG
+    $display("Loading memory (bypassing JTAG)...");
+    load_bypass_jtag.load_delta(sw_mem_filename, errcnt);
+`else
     $display("Loading memory...");
     tu.dm_load_delta(sw_mem_filename, errcnt);
+`endif
 
     $display("Starting program...");
     tu.dm_write_cpureg(DPC, 32'h00000080, errcnt);

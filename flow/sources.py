@@ -39,6 +39,9 @@ class Sources(Block):
 
         r.defines = {
             'INIT_MEM_FILE':swinit.mem,
+            # Speeds up system simulation by writing software directly to the
+            # main memory. Remove to load software via JTAG instead:
+            'LOAD_BYPASS_JTAG':'1',
         }
         
         r.include_dirs = [self.src_dir/"rtl/inc"]

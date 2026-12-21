@@ -105,6 +105,24 @@ The following netlist simulation tasks are available for the system testbenches:
 
 Netlist simulations, especially timing simulations, take much longer than RTL simulation. With XSim, elaborating a timing simulation of the system testbench alone takes about 45 minutes.
 
+.. _`load_bypass_jtag`:
+
+Faster software loading in simulation
+-------------------------------------
+
+On the FPGA, software is loaded into the main memory via JTAG and the RISC-V debug module. Doing the same in system simulation takes simulation time for every word that is transferred, which adds up especially in netlist simulation.
+
+By default, the system testbench therefore writes the software directly into the memory instead of transferring it via JTAG. The remaining test sequence, including halting and resuming the CPU via JTAG, stays the same. This works for RTL and netlist simulation. The testbench code for this shortcut is located in */src/tb/load_bypass_jtag*.
+
+The shortcut is enabled by the define *LOAD_BYPASS_JTAG* in */flow/sources.py*::
+
+    r.defines = {
+        'INIT_MEM_FILE':swinit.mem,
+        'LOAD_BYPASS_JTAG':'1',
+    }
+
+Remove the define to load software via JTAG in simulation, for example to verify the JTAG loading path itself.
+
 Adding module-level testbenches
 -------------------------------
 
