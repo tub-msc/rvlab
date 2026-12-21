@@ -24,6 +24,16 @@ class SystemTb(Block):
         if netlist:
             verilog_srcs.append(netlist)
 
+        if 'LOAD_BYPASS_JTAG' in srcs.defines:
+            # The testbench writes software directly to the main memory. How
+            # to do this differs between RTL and netlist:
+            writer = "netlist" if netlist else "rtl"
+            bypass_dir = self.src_dir / "tb/load_bypass_jtag"
+            verilog_srcs += [
+                bypass_dir / "rvlab_load_bypass_jtag.sv",
+                bypass_dir / f"rvlab_bram_main_writer_{writer}.sv",
+            ]
+
         kwargs = {}
 
         if simulator == 'questasim':
