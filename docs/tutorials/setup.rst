@@ -18,8 +18,6 @@ Supported simulators:
 +-------------------------------------------+-----------------+--------------+--------------------------+
 | Post-synthesis functional simulation      | supported       | (supported)  | supported                |
 +-------------------------------------------+-----------------+--------------+--------------------------+
-| Post-synthesis timing simulation          | not supported   | (supported)  | supported                |
-+-------------------------------------------+-----------------+--------------+--------------------------+
 | Post-implementation functional simulation | supported       | (supported)  | supported                |
 +-------------------------------------------+-----------------+--------------+--------------------------+
 | Post-implementation timing simulation     | supported       | (supported)  | supported                |
